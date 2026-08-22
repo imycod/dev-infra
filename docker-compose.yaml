@@ -1,4 +1,17 @@
 services:
+  mongo:
+    image: mongo:latest
+    container_name: mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: 123456
+      TZ: Asia/Shanghai
+    restart: unless-stopped
+
   nginx:
     image: nginx:1.27-alpine
     container_name: iam-nginx
@@ -47,3 +60,4 @@ services:
 volumes:
   mysql-data:
   redis-data:
+  mongo-data:
