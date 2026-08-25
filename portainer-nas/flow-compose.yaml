@@ -1,0 +1,49 @@
+networks:
+  app-net:
+    external:
+      name: infra_app-net
+
+services:
+  backend:
+    image: flow-admin-backend:latest
+    container_name: flow-admin-backend
+    restart: unless-stopped
+    networks:
+      - app-net
+    environment:
+      # 同网络直接用容器名访问基础设施
+      PORT: 3001
+      DB_HOST: mysql8
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: 123456
+      REDIS_HOST: redis7
+      REDIS_PORT: 6379
+      DB_DATABASE: flow
+      IAM_API_BASE_URL: http://iam:3000
+      IAM_APPLICATION_ID: 01KWHPSRSC1Y7QV97JC33TTNRG
+      UPLOAD_DRIVER: local
+      LOCAL_UPLOAD_DIR: /app/uploads
+      LOCAL_UPLOAD_PUBLIC_BASE_URL: /api/uploads
+     # SAMBA_PUBLIC_BASE_URL: /api/uploads
+     # SAMBA_SHARE: /192.168.50.100/docker/flow-admin/uploads
+     # SAMBA_USER: "wuxs"
+     # SAMBA_PASSWORD: "?z0<['5Z"
+    volumes:
+      - /volume1/docker/flow-admin/uploads:/app/uploads
+      
+  flow-admin-frontend:
+    image: flow-admin-frontend:latest
+    container_name: flow-admin-frontend
+    restart: unless-stopped
+    environment:
+      VITE_APP_CODE: "flow-admin"
+      VITE_HIDE_HOME: true
+    networks:
+      - app-net
+    ports:
+      - "9445:80"
+
+volumes:
+  flow-admin-uploads:
+    external: true    # 引用刚才手动创建的volume
