@@ -454,7 +454,8 @@ function Get-FlatStringList($value) {
         $text = [string]$item
         if ($text) { [void]$out.Add($text) }
     }
-    return $out
+    # 逗号强制按数组返回，避免单元素被解包成字符串（否则 $list[0] 会变成首字符）
+    return , @($out.ToArray())
 }
 
 function Find-ProjectDockerfiles([string]$projectPath) {
@@ -486,7 +487,7 @@ function Find-ProjectDockerfiles([string]$projectPath) {
     }
     $result = New-Object System.Collections.ArrayList
     foreach ($f in $found) { [void]$result.Add([string]$f) }
-    return $result
+    return , @($result.ToArray())
 }
 
 function Get-WorkspaceProjects([string]$workspace) {
@@ -494,7 +495,7 @@ function Get-WorkspaceProjects([string]$workspace) {
     $dirs = @(Get-ChildItem -LiteralPath $workspace -Directory -ErrorAction Stop)
     foreach ($dir in $dirs) {
         if ($dir.Name.StartsWith(".")) { continue }
-        $files = Get-FlatStringList (Find-ProjectDockerfiles $dir.FullName)
+        $files = @(Get-FlatStringList (Find-ProjectDockerfiles $dir.FullName))
         if ((Get-Count $files) -eq 0) { continue }
         [void]$projects.Add([pscustomobject]@{
                 Name  = $dir.Name
@@ -502,7 +503,7 @@ function Get-WorkspaceProjects([string]$workspace) {
                 Files = $files
             })
     }
-    return $projects
+    return , @($projects.ToArray())
 }
 
 function Select-Workspace($config) {
@@ -715,8 +716,9 @@ while ($true) {
         })
     $projectIndex = Read-ArrowMenu -Title "工作目录: $workspace`n请选择项目" -Items $projectItems
     if ($projectIndex -lt 0) { continue }
+    $projects = @($projects)
     $project = $projects[$projectIndex]
-    $fileList = Get-FlatStringList $project.Files
+    $fileList = @(Get-FlatStringList $project.Files)
     if ((Get-Count $fileList) -eq 0) {
         Write-Err "该项目没有可用的 Dockerfile。"
         Read-Host "按回车返回" | Out-Null
